@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#052e2b" />
+  <meta name="description" content="Track your walk or run to a 5 kilometer goal. Works offline, saves your progress, shows your route." />
+  <title>5K Tracker — Walk & Run Distance Goal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>" />
+</head>
+<body>
+  <!-- Theme root: data-theme set by JS -->
+  <!-- Confetti layer -->
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+  <!-- Toast container -->
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <div class="app" id="app">
+    <!-- Developed by Moiz — prominent banner at the very top -->
+    <div class="dev-banner">Developed by <strong>Moiz</strong></div>
+
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🏃</span>
+        <div>
+          <h1>5K Tracker</h1>
+          <p class="subtitle">Walk. Run. Reach 5 km.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="agentTrigger" class="ghost-btn agent-trigger" type="button" title="Owner" aria-label="Owner">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.5L12 17.5 6.5 19.8l1-6.5L3 8.9 9 8z"/></svg>
+        </button>
+        <button id="themeBtn" class="ghost-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button id="unitToggle" class="ghost-btn" type="button" title="Switch units" aria-label="Switch units">
+          <span id="unitLabel">km</span>
+        </button>
+        <button id="settingsBtn" class="ghost-btn" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="resetBtn" class="ghost-btn" type="button" title="Reset progress" aria-label="Reset progress">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status hint -->
+    <section class="mode-section" aria-label="Tracking status">
+      <p class="mode-hint" id="modeHint">Live GPS tracking using your device. Best used outdoors with a clear view of the sky.</p>
+    </section>
+
+    <!-- Guided workouts -->
+    <section class="workout-section" aria-label="Guided workouts">
+      <div class="workout-head">
+        <h2>Guided Workouts</h2>
+        <div class="workout-head-actions">
+          <button id="customWorkoutBtn" class="link-btn" type="button">+ Custom</button>
+          <button id="workoutClearBtn" class="link-btn" type="button">None</button>
+        </div>
+      </div>
+      <div class="workout-grid" id="workoutGrid">
+        <button class="workout-card" data-workout="c25k" type="button">
+          <span class="workout-icon" aria-hidden="true">🚶</span>
+          <span class="workout-name">Couch to 5K</span>
+          <span class="workout-desc">Run-walk intervals</span>
+        </button>
+        <button class="workout-card" data-workout="tempo" type="button">
+          <span class="workout-icon" aria-hidden="true">⚡</span>
+          <span class="workout-name">Tempo Run</span>
+          <span class="workout-desc">Sustained effort</span>
+        </button>
+        <button class="workout-card" data-workout="intervals" type="button">
+          <span class="workout-icon" aria-hidden="true">🔁</span>
+          <span class="workout-name">Intervals</span>
+          <span class="workout-desc">Sprint + recovery</span>
+        </button>
+      </div>
+      <div class="custom-workouts" id="customWorkouts"></div>
+      <div class="workout-status hidden" id="workoutStatus">
+        <span class="workout-phase" id="workoutPhase">—</span>
+        <span class="workout-time" id="workoutTime">00:00</span>
+      </div>
+    </section>
+
+    <!-- Circular progress ring -->
+    <section class="ring-section">
+      <div class="ring" role="img" aria-label="Progress toward 5 kilometers">
+        <svg class="ring-svg" viewBox="0 0 220 220">
+          <defs>
+            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2dd4bf"/>
+              <stop offset="50%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#a3e635"/>
+            </linearGradient>
+            <linearGradient id="ringGradientGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <!-- Milestone ticks (0,1,2,3,4,5 km) -->
+          <g class="ring-ticks" id="ringTicks"></g>
+          <circle class="ring-track" cx="110" cy="110" r="98" />
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="98" />
+        </svg>
+        <span class="goal-mode-badge" id="goalModeBadge" data-mode="dist">Distance goal</span>
+        <div class="ring-center">
+          <span class="ring-distance" id="distanceCovered">0.00</span>
+          <span class="ring-unit" id="ringUnit">km covered</span>
+          <span class="ring-percent" id="percentLabel">0%</span>
+        </div>
+      </div>
+      <!-- Milestone chips -->
+      <div class="milestones" id="milestones" aria-label="Distance milestones">
+        <span class="milestone" data-km="1">1k</span>
+        <span class="milestone" data-km="2">2k</span>
+        <span class="milestone" data-km="3">3k</span>
+        <span class="milestone" data-km="4">4k</span>
+        <span class="milestone" data-km="5">5k</span>
+      </div>
+    </section>
+
+    <!-- Stats row -->
+    <section class="stats" aria-label="Distance stats">
+      <div class="stat-card" data-stat="remaining">
+        <span class="stat-icon" aria-hidden="true">🏁</span>
+        <span class="stat-label">Remaining</span>
+        <span class="stat-value" id="distanceRemaining">5.00</span>
+        <span class="stat-suffix" id="remainingSuffix">km left</span>
+      </div>
+      <div class="stat-card" data-stat="pace">
+        <span class="stat-icon" aria-hidden="true">⚡</span>
+        <span class="stat-label">Pace</span>
+        <span class="stat-value" id="paceValue">—</span>
+        <span class="stat-suffix" id="paceSuffix">min/km</span>
+      </div>
+      <div class="stat-card" data-stat="time">
+        <span class="stat-icon" aria-hidden="true">⏱️</span>
+        <span class="stat-label">Time</span>
+        <span class="stat-value" id="timeValue">00:00</span>
+        <span class="stat-suffix">elapsed</span>
+      </div>
+    </section>
+
+    <!-- Secondary stats: calories + speed graph -->
+    <section class="stats-secondary" aria-label="Activity stats">
+      <div class="stat-card wide cal-card">
+        <div class="cal-head">
+          <span class="stat-icon" aria-hidden="true">🔥</span>
+          <div>
+            <span class="stat-label">Calories</span>
+            <span class="stat-suffix">estimated burn</span>
+          </div>
+          <span class="stat-value" id="calorieValue">0</span>
+        </div>
+      </div>
+      <div class="stat-card wide graph-card">
+        <div class="graph-head">
+          <span class="stat-icon" aria-hidden="true">📈</span>
+          <span class="stat-label">Speed</span>
+          <span class="graph-meta" id="graphMeta">—</span>
+        </div>
+        <canvas id="speedGraph" width="520" height="64"></canvas>
+      </div>
+    </section>
+
+    <!-- Linear progress bar -->
+    <section class="bar-section">
+      <div class="bar-head">
+        <span id="barLeft">0.00 km</span>
+        <span id="barRight">5.00 km</span>
+      </div>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Route mini-map -->
+    <section class="map-section" aria-label="Route map">
+      <div class="map-head">
+        <h2>Your Route</h2>
+        <div class="map-actions">
+          <button id="exportGpxBtn" class="link-btn hidden" type="button" title="Export route as GPX">⬇ GPX</button>
+          <span class="map-meta" id="mapMeta">No route yet</span>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <canvas id="routeMap" width="520" height="220"></canvas>
+        <div class="map-grid" aria-hidden="true"></div>
+        <div class="map-empty" id="mapEmpty">
+          <span aria-hidden="true">🗺️</span>
+          <p>Start tracking to draw your route</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status -->
+    <section class="status-section">
+      <p class="status" id="status" data-state="idle">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Ready when you are.</span>
+      </p>
+      <p class="status-detail" id="statusDetail">Press start to begin tracking your walk or run.</p>
+    </section>
+
+    <!-- Controls: Start / Pause / End -->
+    <section class="controls">
+      <button id="startBtn" class="primary-btn" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span>Start Tracking</span>
+      </button>
+      <button id="stopBtn" class="primary-btn danger hidden" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <span>Pause</span>
+      </button>
+      <button id="endBtn" class="primary-btn end-btn hidden" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>
+        <span>End</span>
+      </button>
+    </section>
+
+    <!-- Live GPS readout -->
+    <section class="gps-readout" id="gpsReadout" aria-live="polite">
+      <span class="gps-row"><span class="gps-k">Accuracy</span><span class="gps-v" id="gpsAccuracy">—</span></span>
+      <span class="gps-row"><span class="gps-k">Speed</span><span class="gps-v" id="gpsSpeed">—</span></span>
+      <span class="gps-row"><span class="gps-k">Points</span><span class="gps-v" id="gpsPoints">0</span></span>
+    </section>
+
+    <!-- Weekly stats summary -->
+    <section class="summary-section" aria-label="Weekly summary">
+      <div class="summary-head">
+        <h2>This Week</h2>
+        <span class="summary-period" id="summaryPeriod">—</span>
+      </div>
+      <div class="summary-grid" id="summaryGrid">
+        <div class="summary-card">
+          <span class="summary-icon" aria-hidden="true">🏃</span>
+          <span class="summary-value" id="sumDistance">0.00</span>
+          <span class="summary-label">km</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon" aria-hidden="true">🔥</span>
+          <span class="summary-value" id="sumCalories">0</span>
+          <span class="summary-label">kcal</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon" aria-hidden="true">⏱️</span>
+          <span class="summary-value" id="sumTime">0:00</span>
+          <span class="summary-label">time</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon" aria-hidden="true">🏆</span>
+          <span class="summary-value" id="sumSessions">0</span>
+          <span class="summary-label">sessions</span>
+        </div>
+      </div>
+      <div class="weekly-goal">
+        <div class="weekly-goal-head">
+          <span class="weekly-goal-label">Weekly distance goal</span>
+          <span class="weekly-goal-value" id="weeklyGoalValue">0 / 10 km</span>
+        </div>
+        <div class="weekly-goal-bar">
+          <div class="weekly-goal-fill" id="weeklyGoalFill"></div>
+        </div>
+        <div class="weekly-goal-set">
+          <button class="step-btn small" data-weekly-step="-5" type="button" aria-label="Decrease weekly goal">−</button>
+          <span class="weekly-goal-target" id="weeklyGoalTarget">10 km</span>
+          <button class="step-btn small" data-weekly-step="5" type="button" aria-label="Increase weekly goal">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personal Bests -->
+    <section class="pb-section" aria-label="Personal Bests">
+      <div class="pb-head">
+        <h2>Personal Bests</h2>
+        <span class="pb-meta" id="pbMeta">No records yet</span>
+      </div>
+      <div class="pb-grid" id="pbGrid">
+        <div class="pb-card" data-pb="fastest5k">
+          <span class="pb-icon" aria-hidden="true">⚡</span>
+          <span class="pb-label">Fastest 5K</span>
+          <span class="pb-value" id="pbFastest5k">—</span>
+        </div>
+        <div class="pb-card" data-pb="longest">
+          <span class="pb-icon" aria-hidden="true">📏</span>
+          <span class="pb-label">Longest Run</span>
+          <span class="pb-value" id="pbLongest">—</span>
+        </div>
+        <div class="pb-card" data-pb="calories">
+          <span class="pb-icon" aria-hidden="true">🔥</span>
+          <span class="pb-label">Most Calories</span>
+          <span class="pb-value" id="pbCalories">—</span>
+        </div>
+        <div class="pb-card" data-pb="streak">
+          <span class="pb-icon" aria-hidden="true">📅</span>
+          <span class="pb-label">Best Week</span>
+          <span class="pb-value" id="pbStreak">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Streak + Race predictor -->
+    <section class="insights-section" aria-label="Training insights">
+      <div class="streak-widget">
+        <div class="streak-icon" aria-hidden="true">🔥</div>
+        <div class="streak-info">
+          <span class="streak-current" id="streakCurrent">0</span>
+          <span class="streak-label">week streak</span>
+        </div>
+        <div class="streak-best">
+          <span class="streak-best-value" id="streakBest">0</span>
+          <span class="streak-best-label">best</span>
+        </div>
+      </div>
+      <div class="predictor-card">
+        <div class="predictor-head">
+          <h2>Race Predictor</h2>
+          <span class="predictor-base" id="predictorBase">—</span>
+        </div>
+        <div class="predictor-grid">
+          <div class="predictor-item">
+            <span class="predictor-dist">10K</span>
+            <span class="predictor-time" id="predict10k">—</span>
+          </div>
+          <div class="predictor-item">
+            <span class="predictor-dist">Half</span>
+            <span class="predictor-time" id="predictHalf">—</span>
+          </div>
+          <div class="predictor-item">
+            <span class="predictor-dist">Full</span>
+            <span class="predictor-time" id="predictFull">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monthly activity chart -->
+    <section class="chart-section" aria-label="Monthly activity">
+      <div class="chart-head">
+        <h2>Last 30 Days</h2>
+        <span class="chart-meta" id="chartMeta">0 km</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="monthlyChart" width="520" height="140"></canvas>
+      </div>
+    </section>
+
+    <!-- Achievements -->
+    <section class="achievements-section" aria-label="Achievements">
+      <div class="achievements-head">
+        <h2>Achievements</h2>
+        <span class="achievements-count" id="achievementsCount">0 / 0</span>
+      </div>
+      <div class="achievements-grid" id="achievementsGrid"></div>
+    </section>
+
+    <!-- Session history -->
+    <section class="history-section" aria-label="Session history">
+      <div class="history-head">
+        <h2>Recent Sessions</h2>
+        <div class="history-actions">
+          <button id="importJsonBtn" class="link-btn" type="button" title="Import sessions from JSON">Import</button>
+          <button id="exportJsonBtn" class="link-btn hidden" type="button" title="Export all as JSON">JSON</button>
+          <button id="exportCsvBtn" class="link-btn hidden" type="button" title="Export all as CSV">CSV</button>
+          <button id="clearHistoryBtn" class="link-btn hidden" type="button">Clear</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" />
+      </div>
+      <div class="history-filters hidden" id="historyFilters">
+        <input type="search" id="historySearch" class="history-search" placeholder="Search sessions…" />
+        <button id="favFilterBtn" class="fav-filter-btn" type="button" title="Show favorites only" aria-label="Show favorites only">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <select id="historySort" class="history-sort">
+          <option value="recent">Recent</option>
+          <option value="oldest">Oldest</option>
+          <option value="longest">Longest</option>
+          <option value="shortest">Shortest</option>
+          <option value="fastest">Fastest</option>
+        </select>
+      </div>
+      <div class="history-list" id="historyList">
+        <p class="history-empty">No completed sessions yet. Finish a 5K to see it here.</p>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>Tip: For best accuracy, stay outdoors with a clear view of the sky.</p>
+      <p class="credit">Developed by <strong>Moiz</strong></p>
+    </footer>
+  </div>
+
+  <!-- Settings sheet -->
+  <div id="settingsOverlay" class="sheet-overlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-handle"></div>
+      <h2 id="settingsTitle">Settings</h2>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-name">Units</p>
+          <p class="setting-desc">Display distances in kilometers or miles.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Units">
+          <button class="seg-btn active" data-unit="km" type="button">km</button>
+          <button class="seg-btn" data-unit="mi" type="button">mi</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-name">Goal type</p>
+          <p class="setting-desc">Track by distance, calories, or time.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Goal type">
+          <button class="seg-btn active" data-goaltype="dist" type="button">Distance</button>
+          <button class="seg-btn" data-goaltype="cal" type="button">Calories</button>
+          <button class="seg-btn" data-goaltype="time" type="button">Time</button>
+        </div>
+      </div>
+
+      <div class="setting-row" id="goalDistanceRow">
+        <div>
+          <p class="setting-name">Goal distance</p>
+          <p class="setting-desc">Your target distance for this session.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Goal">
+          <button class="seg-btn active" data-goal="5000" type="button">5K</button>
+          <button class="seg-btn" data-goal="10000" type="button">10K</button>
+          <button class="seg-btn" data-goal="1000" type="button">1K</button>
+        </div>
+      </div>
+
+      <div class="setting-row hidden" id="goalCaloriesRow">
+        <div>
+          <p class="setting-name">Goal calories</p>
+          <p class="setting-desc">Target calories to burn.</p>
+        </div>
+        <div class="weight-control">
+          <button class="step-btn" data-calstep="-50" type="button" aria-label="Decrease calories">−</button>
+          <span class="weight-display"><span id="calGoalValue">300</span><small>kcal</small></span>
+          <button class="step-btn" data-calstep="50" type="button" aria-label="Increase calories">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row hidden" id="goalTimeRow">
+        <div>
+          <p class="setting-name">Goal time</p>
+          <p class="setting-desc">Target duration in minutes.</p>
+        </div>
+        <div class="weight-control">
+          <button class="step-btn" data-timestep="-5" type="button" aria-label="Decrease time">−</button>
+          <span class="weight-display"><span id="timeGoalValue">30</span><small>min</small></span>
+          <button class="step-btn" data-timestep="5" type="button" aria-label="Increase time">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-name">Body weight</p>
+          <p class="setting-desc">Used for calorie estimation.</p>
+        </div>
+        <div class="weight-control">
+          <button class="step-btn" data-weight-step="-5" type="button" aria-label="Decrease weight">−</button>
+          <span class="weight-display"><span id="weightValue">70</span><small id="weightUnit">kg</small></span>
+          <button class="step-btn" data-weight-step="5" type="button" aria-label="Increase weight">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-name">Voice milestones</p>
+          <p class="setting-desc">Speak each kilometer out loud.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="voiceToggle" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-name">Milestone alerts</p>
+          <p class="setting-desc">Toast + sound every kilometer.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="milestoneToggle" checked />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-name">Background mode</p>
+          <p class="setting-desc">Keep tracking with the screen off — lock the phone and put it in your bag. Recommended.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="bgModeToggle" checked />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-name">Screen awake</p>
+          <p class="setting-desc">Keep screen on while tracking (Wake Lock). Turns background mode off.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="wakeLockToggle" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <button id="settingsClose" class="primary-btn" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- Goal reached overlay -->
+  <div id="goalOverlay" class="goal-overlay" aria-hidden="true">
+    <div class="goal-card">
+      <div class="goal-emoji">🎉</div>
+      <h2>Goal Reached!</h2>
+      <p>You covered <strong id="finalDistance">5.00 km</strong> in <strong id="finalTime">00:00</strong>.</p>
+      <div class="goal-stats" id="goalStats"></div>
+      <p class="goal-sub">Amazing work. Tracking has been stopped to save battery.</p>
+      <div class="goal-actions">
+        <button id="goalShare" class="primary-btn outline" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Share</span>
+        </button>
+        <button id="goalGpx" class="primary-btn outline" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>GPX</span>
+        </button>
+        <button id="goalClose" class="primary-btn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm modal -->
+  <div id="confirmOverlay" class="confirm-overlay" aria-hidden="true">
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p id="confirmMsg">This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button id="confirmCancel" class="primary-btn outline" type="button">Cancel</button>
+        <button id="confirmOk" class="primary-btn danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session detail modal -->
+  <div id="detailOverlay" class="detail-overlay" aria-hidden="true">
+    <div class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="detail-head">
+        <h2 id="detailTitle">Session</h2>
+        <button id="detailClose" class="ghost-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="detail-name-row">
+        <input type="text" id="detailName" class="detail-name-input" placeholder="Name this session…" maxlength="40" />
+      </div>
+      <div class="detail-summary" id="detailSummary"></div>
+      <div class="detail-map-wrap">
+        <canvas id="detailMap" width="520" height="200"></canvas>
+        <button id="detailReplay" class="replay-btn" type="button" aria-label="Replay route">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span>Replay</span>
+        </button>
+      </div>
+      <div class="detail-splits">
+        <h3>Split Times</h3>
+        <div class="splits-list" id="splitsList"></div>
+      </div>
+      <div class="detail-pace">
+        <h3>Pace Consistency</h3>
+        <canvas id="paceChart" width="520" height="80"></canvas>
+        <div class="pace-legend" id="paceLegend">—</div>
+      </div>
+      <div class="detail-actions">
+        <button id="detailFav" class="primary-btn outline" type="button" title="Favorite">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Favorite</span>
+        </button>
+        <button id="detailShare" class="primary-btn outline" type="button">Share</button>
+        <button id="detailImage" class="primary-btn outline" type="button">Image</button>
+        <button id="detailDelete" class="primary-btn danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding overlay -->
+  <div id="onboardingOverlay" class="onboarding-overlay" aria-hidden="true">
+    <div class="onboarding-card">
+      <div class="onboarding-slides" id="onboardingSlides">
+        <div class="onboard-slide active" data-step="1">
+          <div class="onboard-emoji">🏃</div>
+          <h2>Welcome to 5K Tracker</h2>
+          <p>Track your walks and runs to a 5 km goal. Your progress saves automatically — close the tab and resume anytime.</p>
+        </div>
+        <div class="onboard-slide" data-step="2">
+          <div class="onboard-emoji">📍</div>
+          <h2>Real GPS Tracking</h2>
+          <p>Use <strong>GPS</strong> outdoors for accurate tracking. The app filters out GPS drift and phone shake, and counts your steps via the accelerometer so your distance stays honest.</p>
+          <p><strong>Screen off? Phone in your bag? No problem.</strong> Background mode keeps tracking — just press Start, then lock the phone and go.</p>
+        </div>
+        <div class="onboard-slide" data-step="3">
+          <div class="onboard-emoji">🎯</div>
+          <h2>Milestones & Celebrations</h2>
+          <p>Get a toast and sound every kilometer. Reach your goal for confetti, stats, and a saved session in your history.</p>
+        </div>
+        <div class="onboard-slide" data-step="4">
+          <div class="onboard-emoji">⚙️</div>
+          <h2>Make It Yours</h2>
+          <p>Toggle units (km/mi), themes (dark/light), calorie estimation, voice milestones, and export your route as GPX — all in Settings.</p>
+        </div>
+      </div>
+      <div class="onboarding-dots" id="onboardingDots"></div>
+      <div class="onboarding-actions">
+        <button id="onboardPrev" class="primary-btn outline" type="button">Back</button>
+        <button id="onboardNext" class="primary-btn" type="button">Next</button>
+      </div>
+      <button id="onboardSkip" class="link-btn onboard-skip" type="button">Skip intro</button>
+    </div>
+  </div>
+
+  <!-- Custom workout builder -->
+  <div id="workoutBuilderOverlay" class="confirm-overlay" aria-hidden="true">
+    <div class="builder-card" role="dialog" aria-modal="true" aria-labelledby="builderTitle">
+      <div class="builder-head">
+        <h3 id="builderTitle">Custom Workout</h3>
+        <button id="builderClose" class="ghost-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <input type="text" id="builderName" class="detail-name-input" placeholder="Workout name (e.g. My Hill Repeats)" maxlength="30" />
+      <div class="builder-phases" id="builderPhases"></div>
+      <div class="builder-add-row">
+        <button class="step-btn small" data-builder-add="walk" type="button">+ Walk</button>
+        <button class="step-btn small" data-builder-add="run" type="button">+ Run</button>
+      </div>
+      <div class="confirm-actions">
+        <button id="builderCancel" class="primary-btn outline" type="button">Cancel</button>
+        <button id="builderSave" class="primary-btn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Mode: PIN prompt -->
+  <div id="agentPinOverlay" class="confirm-overlay" aria-hidden="true">
+    <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="agentPinTitle">
+      <h3 id="agentPinTitle">Restricted</h3>
+      <p id="agentPinMsg">Enter passcode to continue.</p>
+      <input id="agentPinInput" class="agent-pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" />
+      <div class="confirm-actions">
+        <button id="agentPinCancel" class="primary-btn outline" type="button">Cancel</button>
+        <button id="agentPinOk" class="primary-btn" type="button">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Mode: dashboard -->
+  <div id="agentDashboardOverlay" class="sheet-overlay agent-dashboard-overlay" aria-hidden="true">
+    <div class="sheet agent-sheet" role="dialog" aria-modal="true" aria-labelledby="agentDashboardTitle">
+      <div class="sheet-handle"></div>
+      <div class="agent-head">
+        <h2 id="agentDashboardTitle">Agent Dashboard</h2>
+        <div class="agent-head-actions">
+          <button id="agentTestWrite" class="link-btn" type="button" title="Insert a test session row">Test Write</button>
+          <button id="agentRefresh" class="link-btn" type="button">Refresh</button>
+          <button id="agentExport" class="link-btn" type="button">Export CSV</button>
+          <button id="agentClose" class="ghost-btn" type="button" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs: visitor sessions vs tracked activities -->
+      <div class="agent-tabs">
+        <button id="agentTabVisitors" class="seg-btn active" type="button">Visitors</button>
+        <button id="agentTabActivities" class="seg-btn" type="button">Activities</button>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="agent-summary" id="agentSummary">
+        <div class="agent-summary-card"><span class="agent-summary-v" id="agentStatTotal">—</span><span class="agent-summary-l">Total sessions</span></div>
+        <div class="agent-summary-card"><span class="agent-summary-v" id="agentStatDevices">—</span><span class="agent-summary-l">Unique devices</span></div>
+        <div class="agent-summary-card"><span class="agent-summary-v" id="agentStatActive">—</span><span class="agent-summary-l">Active now</span></div>
+        <div class="agent-summary-card"><span class="agent-summary-v" id="agentStatAvgGoal">—</span><span class="agent-summary-l">Avg goal %</span></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="agent-filters">
+        <input type="search" id="agentSearch" class="history-search" placeholder="Search by IP or device…" />
+        <select id="agentFilter" class="history-sort">
+          <option value="all">All sessions</option>
+          <option value="active">Active</option>
+          <option value="closed">Closed</option>
+          <option value="auto">Auto-closed</option>
+        </select>
+      </div>
+
+      <!-- Sessions table -->
+      <div class="agent-table-wrap">
+        <table class="agent-table" id="agentTable">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Opened</th>
+              <th>Duration</th>
+              <th>Goal %</th>
+              <th>IP</th>
+              <th>Device</th>
+            </tr>
+          </thead>
+          <tbody id="agentTableBody">
+            <tr><td colspan="6" class="agent-empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button id="agentDone" class="primary-btn" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- Supabase + analytics + admin (deferred so CDN slowness doesn't block the app) -->
+  <script defer src="supabase-config.js"></script>
+  <!-- Self-hosted SDK: no dependency on jsdelivr/unpkg (blocked on some mobile carriers) -->
+  <script defer src="supabase.min.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="admin.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>
